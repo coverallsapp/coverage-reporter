@@ -1,4 +1,5 @@
 require "../spec_helper"
+require "file_utils"
 
 Spectator.describe CoverageReporter::Parser do
   subject { described_class.new(coverage_files, coverage_format, base_path) }
@@ -262,6 +263,23 @@ Spectator.describe CoverageReporter::Parser do
           "spec/fixtures/luacov/second-header-without-bottom-line/luacov.report.out",
           "spec/fixtures/luacov/second-header-without-content/luacov.report.out",
         ]
+      end
+    end
+
+    context "when a directory matches a coverage file glob" do
+      it "does not return the directory" do
+        dir = File.tempname("coverage-reporter-parser-spec")
+        Dir.mkdir_p(File.join(dir, ".coverage"))
+        Dir.mkdir_p(File.join(dir, "nested", ".coverage"))
+        File.write(File.join(dir, "lcov.info"), "SF:a.c\nDA:1,1\nend_of_record\n")
+
+        begin
+          files = Dir.cd(dir) { subject.files }
+
+          expect(files).to eq ["lcov.info"]
+        ensure
+          FileUtils.rm_rf(dir)
+        end
       end
     end
 
