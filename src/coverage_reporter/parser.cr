@@ -80,6 +80,10 @@ module CoverageReporter
 
       files = [] of String
       Dir[parsers.flat_map(&.globs)].each do |filename|
+        # Skip directories (e.g. a `.coverage` folder) that match a glob but
+        # cannot be coverage reports.
+        next unless File.file?(filename)
+
         unless filename =~ /node_modules|vendor/
           files.push(filename)
           Log.info "🔍 Detected coverage file: #{filename}"
